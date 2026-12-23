@@ -91,6 +91,9 @@ msgstr ""
 msgid "Strict-Transport-Security (HSTS)"
 msgstr ""
 
+msgid "Include Subdomains (HSTS)"
+msgstr ""
+
 msgid "X-Frame-Options"
 msgstr ""
 

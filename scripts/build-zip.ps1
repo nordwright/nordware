@@ -22,7 +22,7 @@ if (Test-Path $versionedZip) {
 }
 
 $excludedDirs = @('scripts', 'dist', '.git', 'node_modules')
-$excludedFiles = @('.DS_Store', 'Thumbs.db', '.gitignore', 'README.md')
+$excludedFiles = @('.DS_Store', 'Thumbs.db', '.gitignore', '.gitattributes', 'README.md')
 
 $files = Get-ChildItem -Path $pluginRoot -Recurse -File | Where-Object {
     $rel = $_.FullName.Substring($pluginRoot.Length).TrimStart('\', '/')

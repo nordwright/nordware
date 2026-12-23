@@ -94,7 +94,8 @@ class Settings {
 
 			// Security Headers.
 			'headers_enabled'           => true,
-			'header_hsts'               => true,
+			'header_hsts'               => false,
+			'header_hsts_subdomains'    => false,
 			'header_x_frame'            => 'SAMEORIGIN',
 			'header_nosniff'            => true,
 			'header_referrer'           => 'strict-origin-when-cross-origin',
@@ -171,7 +172,8 @@ class Settings {
 			'stealth_enabled'           => (bool) $current['stealth_enabled'],
 			'stealth_slug'              => (string) $current['stealth_slug'],
 			'headers_enabled'           => true,
-			'header_hsts'               => true,
+			'header_hsts'               => (bool) $current['header_hsts'],
+			'header_hsts_subdomains'    => (bool) $current['header_hsts_subdomains'],
 			'header_x_frame'            => 'SAMEORIGIN',
 			'header_nosniff'            => true,
 			'header_referrer'           => 'strict-origin-when-cross-origin',
@@ -292,6 +294,7 @@ class Settings {
 
 			'headers_enabled'           => ! empty( $raw['headers_enabled'] ),
 			'header_hsts'               => ! empty( $raw['header_hsts'] ),
+			'header_hsts_subdomains'    => ! empty( $raw['header_hsts_subdomains'] ),
 			'header_x_frame'            => $x_frame,
 			'header_nosniff'            => ! empty( $raw['header_nosniff'] ),
 			'header_referrer'           => $referrer,

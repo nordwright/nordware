@@ -11,16 +11,16 @@ Requires WordPress `6.5+` and PHP `8.1+`. Licensed under `GPL-2.0-or-later`.
 ## Included Modules
 
 - **Stealth Login:** Moves `/wp-login.php` to a custom slug using native WordPress hooks (zero `.htaccess` or Nginx edits). Unauthenticated requests to `/wp-login.php`, `/wp-register.php`, and `/wp-admin` return a real HTTP `404`. Starts **off** on activation and rejects reserved slugs and existing page/post paths.
-- **Hardened HTTP Security Headers:** Sends `Strict-Transport-Security` (HTTPS-only), `X-Frame-Options` (`SAMEORIGIN` / `DENY`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and front-end-only `Content-Security-Policy` (`Report-Only` or `Enforce` with `Balanced`, `Strict`, and `Custom` presets). Automatically relaxes framing headers inside WordPress Playground preview sandboxes while keeping strict enforcement on live hosts.
+- **Hardened HTTP Security Headers:** Sends `Strict-Transport-Security` (opt-in, HTTPS-only, with separate `includeSubDomains` toggle), `X-Frame-Options` (`SAMEORIGIN` / `DENY`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and front-end-only `Content-Security-Policy` (`Report-Only` or `Enforce` with `Balanced`, `Strict`, and `Custom` presets). Automatically skips duplicate PHP headers and relaxes framing headers inside WordPress Playground preview sandboxes while keeping strict enforcement on live hosts.
 - **Core Attack Surface Hardening:** Blocks `xmlrpc.php` (`403`) and removes `X-Pingback`, blocks anonymous `?author=N` scanning (`404`), restricts `/wp-json/wp/v2/users` for unauthenticated callers, hides the WordPress version from HTML head/feeds/core `?ver=` URLs, and revokes the built-in theme/plugin file editor capabilities at runtime.
-- **Privacy-First Login Rate Limiter:** Transient-backed brute-force throttling using salted HMAC-SHA256 keys so raw IP addresses are never written to the database.
+- **Privacy-First Login Rate Limiter:** Dual-bucket (Account+IP and broad IP at 3x) brute-force throttling at `authenticate` priority `5` (before password hashing) using salted HMAC-SHA256 keys so raw IP addresses are never written to the database and shared NAT networks stay usable. Reverse proxies / Cloudflare can supply trusted client IPs via the `nordware_client_ip` filter.
 - **Live Security Posture Audit:** Real-time `0-100` score inside **Settings -> Nordware**, one-click **Apply Recommended** preset (leaves Stealth Login unchanged to prevent lockouts), and native **Tools -> Site Health** integration.
 
 ## Architecture
 
 - Single option stored in `wp_options`: `nordware_settings`.
 - Zero custom database tables, zero external API calls, zero telemetry, and zero `wp-admin` upsell banners.
-- Complete cleanup on uninstall via `uninstall.php` (deletes `nordware_settings` and `nordware_rl_*` transients).
+- Complete cleanup on uninstall via `uninstall.php` across single-site and Multisite installations (deletes `nordware_settings` and `nordware_rl_*` transients).
 - English (default) and Danish (`da_DK`) translation catalogs bundled.
 
 ```text

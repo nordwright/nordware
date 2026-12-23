@@ -73,6 +73,8 @@ class Stealth_Login {
 		add_filter( 'network_site_url', array( $this, 'rewrite_login_url' ), 10, 3 );
 		add_filter( 'wp_redirect', array( $this, 'rewrite_redirect_url' ), 10, 2 );
 		add_filter( 'logout_url', array( $this, 'rewrite_logout_url' ), 10, 2 );
+		add_filter( 'login_url', array( $this, 'rewrite_filtered_login_url' ), 10, 3 );
+		add_filter( 'lostpassword_url', array( $this, 'rewrite_filtered_login_url' ), 10, 2 );
 	}
 
 	/**
@@ -95,7 +97,7 @@ class Stealth_Login {
 		}
 
 		$path = $this->get_relative_request_path();
-		if ( preg_match( '#/(admin-ajax\.php|admin-post\.php|async-upload\.php)$#i', $path ) ) {
+		if ( preg_match( '#/(admin-ajax\.php|admin-post\.php|async-upload\.php|wp-cron\.php)$#i', $path ) ) {
 			return true;
 		}
 
@@ -126,6 +128,10 @@ class Stealth_Login {
 	 * Inspect the incoming URL early on plugins_loaded.
 	 */
 	public function inspect_request(): void {
+		if ( $this->is_bypass_context() ) {
+			return;
+		}
+
 		$relative = rtrim( $this->get_relative_request_path(), '/' );
 		$target   = '/' . $this->slug;
 
@@ -160,6 +166,11 @@ class Stealth_Login {
 	 * Serve custom wp-login.php or real 404 once WordPress is loaded.
 	 */
 	public function handle_wp_loaded(): void {
+		// Re-check bypass context after REST_REQUEST may have been defined later in bootstrap.
+		if ( $this->is_bypass_context() ) {
+			return;
+		}
+
 		if ( $this->block_login ) {
 			$this->render_404();
 		}
@@ -182,28 +193,28 @@ class Stealth_Login {
 	}
 
 	/**
-	 * Render a real HTTP 404 page using the active theme template when available.
+	 * Render a safe, theme-independent HTTP 404 response.
+	 *
+	 * Avoids including the active theme's 404.php prematurely on wp_loaded
+	 * before main WP_Query executes, preventing notices in classic and block themes.
 	 */
 	private function render_404(): void {
-		global $wp_query;
-
-		if ( isset( $wp_query ) && method_exists( $wp_query, 'set_404' ) ) {
-			$wp_query->set_404();
-		}
-
 		status_header( 404 );
 		nocache_headers();
-
-		if ( function_exists( 'get_404_template' ) ) {
-			$template = get_404_template();
-			if ( $template && is_readable( $template ) ) {
-				include $template;
-				exit;
-			}
+		if ( ! headers_sent() ) {
+			header( 'Content-Type: text/html; charset=utf-8' );
+			header( 'X-Robots-Tag: noindex, nofollow' );
 		}
 
-		header( 'Content-Type: text/html; charset=utf-8' );
-		echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested page could not be found.</p></body></html>';
+		$default_html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 Not Found</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f;padding:24px}.box{max-width:420px;text-align:center}h1{margin:0 0 8px;font-size:28px;font-weight:700;letter-spacing:-.02em}p{margin:0;font-size:15px;color:#6e6e73;line-height:1.5}</style></head><body><main class="box"><h1>404 Not Found</h1><p>The requested page could not be found.</p></main></body></html>';
+
+		/**
+		 * Filter the minimal HTML returned for Stealth Login 404 responses.
+		 *
+		 * @param string $default_html Minimal 404 HTML document.
+		 */
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo (string) apply_filters( 'nordware_stealth_404_html', $default_html );
 		exit;
 	}
 
@@ -259,11 +270,26 @@ class Stealth_Login {
 	 * @return string
 	 */
 	public function rewrite_logout_url( string $logout_url, string $redirect = '' ): string {
+		unset( $redirect );
 		if ( '' === $this->slug || false === strpos( $logout_url, 'wp-login.php' ) ) {
 			return $logout_url;
 		}
 
 		return $this->swap_login_endpoint( $logout_url );
+	}
+
+	/**
+	 * Rewrite login_url and lostpassword_url filter results to the custom slug.
+	 *
+	 * @param string $url Default login or lost-password URL.
+	 * @return string
+	 */
+	public function rewrite_filtered_login_url( string $url ): string {
+		if ( '' === $this->slug || false === strpos( $url, 'wp-login.php' ) ) {
+			return $url;
+		}
+
+		return $this->swap_login_endpoint( $url );
 	}
 
 	/**

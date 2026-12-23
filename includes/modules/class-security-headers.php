@@ -85,7 +85,20 @@ class Security_Headers {
 		$settings = Settings::get_all();
 		$headers  = $this->build_headers( $settings, is_admin(), is_ssl(), self::is_playground_sandbox() );
 
+		$existing = array();
+		if ( function_exists( 'headers_list' ) ) {
+			foreach ( headers_list() as $sent ) {
+				$pos = strpos( $sent, ':' );
+				if ( false !== $pos ) {
+					$existing[ strtolower( trim( substr( $sent, 0, $pos ) ) ) ] = true;
+				}
+			}
+		}
+
 		foreach ( $headers as $name => $value ) {
+			if ( isset( $existing[ strtolower( $name ) ] ) ) {
+				continue;
+			}
 			header( $name . ': ' . $value );
 		}
 	}
@@ -108,8 +121,13 @@ class Security_Headers {
 		$headers    = array();
 
 		// HSTS must only be sent over HTTPS and outside Playground's temporary preview domain.
+		// includeSubDomains is strictly opt-in so unencrypted subdomains are never locked out.
 		if ( ! empty( $settings['header_hsts'] ) && $is_ssl && ! $is_sandbox ) {
-			$headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+			$hsts_value = 'max-age=31536000';
+			if ( ! empty( $settings['header_hsts_subdomains'] ) ) {
+				$hsts_value .= '; includeSubDomains';
+			}
+			$headers['Strict-Transport-Security'] = $hsts_value;
 		}
 
 		$x_frame = isset( $settings['header_x_frame'] ) ? (string) $settings['header_x_frame'] : 'SAMEORIGIN';

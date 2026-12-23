@@ -98,6 +98,7 @@
 	// CSP conditional UI and live HTTP headers preview.
 	const headersMaster = document.getElementById('nwsh-field-headers-enabled');
 	const hstsToggle = document.getElementById('nwsh-field-header-hsts');
+	const hstsSubdomainsToggle = document.getElementById('nwsh-field-header-hsts-subdomains');
 	const xFrameSelect = document.getElementById('nwsh-header-x-frame');
 	const nosniffToggle = document.getElementById('nwsh-field-header-nosniff');
 	const referrerSelect = document.getElementById('nwsh-header-referrer');
@@ -134,7 +135,10 @@
 
 		const lines = [];
 		if (hstsToggle && hstsToggle.checked && cfg.isSsl && !cfg.isPlayground) {
-			lines.push('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+			const hstsValue = hstsSubdomainsToggle && hstsSubdomainsToggle.checked
+				? 'max-age=31536000; includeSubDomains'
+				: 'max-age=31536000';
+			lines.push('Strict-Transport-Security: ' + hstsValue);
 		}
 		if (xFrameSelect && xFrameSelect.value !== 'off' && !cfg.isPlayground) {
 			lines.push('X-Frame-Options: ' + xFrameSelect.value);
@@ -181,6 +185,7 @@
 	[
 		headersMaster,
 		hstsToggle,
+		hstsSubdomainsToggle,
 		xFrameSelect,
 		nosniffToggle,
 		referrerSelect,

@@ -19,9 +19,9 @@ Everything is stored in a single `nordware_settings` option and cleaned up compl
 **Included Modules:**
 
 * **Stealth Login:** Replace `/wp-login.php` with a custom login path. Direct unauthenticated visits to `/wp-login.php`, `/wp-register.php`, and `/wp-admin` return a real `404` page instead of exposing your login screen.
-* **Hardened HTTP Security Headers:** Configure `Strict-Transport-Security` (sent only over HTTPS), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and `Content-Security-Policy` (Report-Only or Enforce mode with Balanced, Strict, or Custom presets).
+* **Hardened HTTP Security Headers:** Configure `Strict-Transport-Security` (opt-in, HTTPS-only, with separate `includeSubDomains` toggle), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and `Content-Security-Policy` (Report-Only or Enforce mode with Balanced, Strict, or Custom presets). Skips headers already emitted by PHP to prevent duplicates.
 * **Core Attack Surface Hardening:** Disable XML-RPC and pingbacks, block `?author=N` enumeration, restrict `/wp-json/wp/v2/users` for unauthenticated visitors, conceal the WordPress version, and block the built-in theme/plugin file editor.
-* **Privacy-First Login Rate Limiter:** Transient-backed failed login throttling using salted HMAC keys so raw IP addresses are never stored in the database.
+* **Privacy-First Login Rate Limiter:** Dual-bucket (Account+IP and broad IP at 3x) transient throttling using salted HMAC keys before WordPress runs password hashing, so raw IP addresses are never stored and shared NAT networks stay usable. Configure reverse proxies with `nordware_client_ip`.
 * **Live Security Posture & Site Health:** Real-time `0-100` score inside **Settings -> Nordware**, one-click **Apply Recommended** preset, and a native WordPress **Tools -> Site Health** check.
 
 **Languages:** English (default) and Danish (`da_DK`).
@@ -54,7 +54,7 @@ No. All settings live in a single WordPress option (`nordware_settings`). Login 
 
 = Will enabling HSTS break local HTTP sites or WordPress Playground? =
 
-No. Nordware only emits `Strict-Transport-Security` when `is_ssl()` returns true.
+No. Nordware only emits `Strict-Transport-Security` when you explicitly enable it and `is_ssl()` returns true. `includeSubDomains` is a separate opt-in toggle so unencrypted subdomains are never locked out.
 
 = Does Content Security Policy break my page builder or WooCommerce? =
 

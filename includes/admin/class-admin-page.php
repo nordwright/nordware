@@ -186,6 +186,7 @@ class Admin_Page {
 			'stealth_slug'              => isset( $raw['stealth_slug'] ) ? sanitize_text_field( (string) $raw['stealth_slug'] ) : '',
 			'headers_enabled'           => ! empty( $raw['headers_enabled'] ),
 			'header_hsts'               => ! empty( $raw['header_hsts'] ),
+			'header_hsts_subdomains'    => ! empty( $raw['header_hsts_subdomains'] ),
 			'header_x_frame'            => isset( $raw['header_x_frame'] ) ? sanitize_text_field( (string) $raw['header_x_frame'] ) : 'SAMEORIGIN',
 			'header_nosniff'            => ! empty( $raw['header_nosniff'] ),
 			'header_referrer'           => isset( $raw['header_referrer'] ) ? sanitize_text_field( (string) $raw['header_referrer'] ) : 'strict-origin-when-cross-origin',
@@ -470,7 +471,7 @@ class Admin_Page {
 							<div class="nwsh-card-head">
 								<div>
 									<h3><?php esc_html_e( 'HTTP Security Headers', 'nordware' ); ?></h3>
-									<p class="nwsh-muted"><?php esc_html_e( 'Sent cleanly via WordPress send_headers with zero .htaccess or Nginx edits.', 'nordware' ); ?></p>
+									<p class="nwsh-muted"><?php esc_html_e( 'Sent cleanly via WordPress send_headers with zero .htaccess or Nginx edits. Disable any header here if your web server or CDN (such as Cloudflare) already emits it.', 'nordware' ); ?></p>
 								</div>
 							</div>
 
@@ -486,8 +487,15 @@ class Admin_Page {
 								$this->render_toggle_row(
 									'header_hsts',
 									__( 'Strict-Transport-Security (HSTS)', 'nordware' ),
-									__( 'Forces HTTPS for 1 year. Automatically emitted only when is_ssl() is true so local HTTP and Playground stay safe.', 'nordware' ),
+									__( 'Off by default. Enable only when the entire site is stable on HTTPS. Emitted strictly when is_ssl() is true.', 'nordware' ),
 									! empty( $settings['header_hsts'] )
+								);
+
+								$this->render_toggle_row(
+									'header_hsts_subdomains',
+									__( 'Include Subdomains (HSTS)', 'nordware' ),
+									__( 'Adds includeSubDomains to HSTS. Enable only if every subdomain (staging, mail, etc.) serves valid HTTPS.', 'nordware' ),
+									! empty( $settings['header_hsts_subdomains'] )
 								);
 								?>
 
@@ -660,7 +668,7 @@ class Admin_Page {
 							<div class="nwsh-card-head">
 								<div>
 									<h3><?php esc_html_e( 'Login Rate Limiter', 'nordware' ); ?></h3>
-									<p class="nwsh-muted"><?php esc_html_e( 'Transient-backed brute-force throttling using salted HMAC keys. Zero raw IP addresses are stored.', 'nordware' ); ?></p>
+									<p class="nwsh-muted"><?php esc_html_e( 'Dual-bucket (Account+IP and broad IP) brute-force throttling using salted HMAC keys before password hashing. Zero raw IP addresses are stored. Behind Cloudflare or a reverse proxy, ensure real client IPs are forwarded or use the nordware_client_ip filter.', 'nordware' ); ?></p>
 								</div>
 							</div>
 
@@ -669,7 +677,7 @@ class Admin_Page {
 								$this->render_toggle_row(
 									'rate_limit_enabled',
 									__( 'Enable Login Rate Limiting', 'nordware' ),
-									__( 'Temporarily locks out repeated failed logins per hashed IP key.', 'nordware' ),
+									__( 'Locks an account+IP pair at the configured limit (and broad IP at 3x) so shared NAT networks stay usable.', 'nordware' ),
 									! empty( $settings['rate_limit_enabled'] )
 								);
 								?>

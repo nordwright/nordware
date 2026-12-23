@@ -94,6 +94,9 @@ msgstr "Aktivér sikkerhedsheaders"
 msgid "Strict-Transport-Security (HSTS)"
 msgstr "Strict-Transport-Security (HSTS)"
 
+msgid "Include Subdomains (HSTS)"
+msgstr "Inkludér underdomæner (HSTS)"
+
 msgid "X-Frame-Options"
 msgstr "X-Frame-Options"
 

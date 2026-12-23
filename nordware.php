@@ -32,10 +32,29 @@ require_once NORDWARE_DIR . 'includes/class-autoloader.php';
 
 register_activation_hook(
 	__FILE__,
-	static function () {
-		if ( false === get_option( NORDWARE_OPTION_KEY, false ) ) {
-			add_option( NORDWARE_OPTION_KEY, \Nordwright\Nordware\Settings::defaults(), '', true );
+	static function ( bool $network_wide = false ) {
+		$seed_site = static function () {
+			if ( false === get_option( NORDWARE_OPTION_KEY, false ) ) {
+				add_option( NORDWARE_OPTION_KEY, \Nordwright\Nordware\Settings::defaults(), '', true );
+			}
+		};
+
+		if ( is_multisite() && $network_wide ) {
+			$site_ids = get_sites(
+				array(
+					'fields' => 'ids',
+					'number' => 0,
+				)
+			);
+			foreach ( $site_ids as $site_id ) {
+				switch_to_blog( (int) $site_id );
+				$seed_site();
+				restore_current_blog();
+			}
+			return;
 		}
+
+		$seed_site();
 	}
 );
 
