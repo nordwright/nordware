@@ -55,8 +55,6 @@ class Plugin {
 		}
 		$this->initialized = true;
 
-		add_action( 'init', array( $this, 'load_textdomain' ) );
-
 		$stealth = new Stealth_Login();
 		$stealth->register();
 
@@ -76,16 +74,5 @@ class Plugin {
 			$admin_page = new Admin_Page( $headers, $audit );
 			$admin_page->register();
 		}
-	}
-
-	/**
-	 * Load plugin translation files.
-	 */
-	public function load_textdomain(): void {
-		load_plugin_textdomain(
-			'nordware',
-			false,
-			dirname( plugin_basename( NORDWARE_FILE ) ) . '/languages'
-		);
 	}
 }

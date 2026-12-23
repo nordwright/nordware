@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $pluginRoot = Split-Path -Parent $PSScriptRoot
-$version = '1.0.0'
+$version = '1.0.1'
 $slug = 'nordware'
 
 $distDir = Join-Path $pluginRoot 'dist'

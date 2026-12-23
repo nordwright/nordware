@@ -66,7 +66,11 @@ class Hardening {
 		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
 			status_header( 403 );
 			nocache_headers();
-			exit( 'XML-RPC is disabled on this site.' );
+			wp_die(
+				esc_html__( 'XML-RPC is disabled on this site.', 'nordware' ),
+				esc_html__( 'Forbidden', 'nordware' ),
+				array( 'response' => 403 )
+			);
 		}
 	}
 
@@ -104,8 +108,9 @@ class Hardening {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['author'] ) && is_numeric( wp_unslash( $_GET['author'] ) ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Inspects public query argument to block anonymous author enumeration scans.
+		$author_param = isset( $_GET['author'] ) ? sanitize_text_field( wp_unslash( $_GET['author'] ) ) : '';
+		if ( '' !== $author_param && is_numeric( $author_param ) ) {
 			global $wp_query;
 			if ( isset( $wp_query ) && method_exists( $wp_query, 'set_404' ) ) {
 				$wp_query->set_404();

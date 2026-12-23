@@ -143,6 +143,7 @@ class Stealth_Login {
 			remove_filter( 'template_redirect', 'redirect_canonical' );
 
 			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard caching-plugin opt-out constant to prevent caching the custom login route.
 				define( 'DONOTCACHEPAGE', true );
 			}
 			return;
@@ -152,7 +153,7 @@ class Stealth_Login {
 		$lower = strtolower( $relative );
 		if ( in_array( $lower, array( '/wp-login.php', '/wp-login', '/wp-register.php', '/wp-signup.php' ), true ) ) {
 			// Allow password-protected post submission (action=postpass).
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Inspects WordPress core action=postpass query parameter before login form redirect.
 			$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
 			if ( 'postpass' === $action ) {
 				return;
@@ -206,15 +207,40 @@ class Stealth_Login {
 			header( 'X-Robots-Tag: noindex, nofollow' );
 		}
 
-		$default_html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 Not Found</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f;padding:24px}.box{max-width:420px;text-align:center}h1{margin:0 0 8px;font-size:28px;font-weight:700;letter-spacing:-.02em}p{margin:0;font-size:15px;color:#6e6e73;line-height:1.5}</style></head><body><main class="box"><h1>404 Not Found</h1><p>The requested page could not be found.</p></main></body></html>';
+		/**
+		 * Filter the heading and document title returned for Stealth Login 404 responses.
+		 *
+		 * @param string $title 404 heading and title text.
+		 */
+		$title = (string) apply_filters( 'nordware_stealth_404_title', __( '404 Not Found', 'nordware' ) );
 
 		/**
-		 * Filter the minimal HTML returned for Stealth Login 404 responses.
+		 * Filter the body message returned for Stealth Login 404 responses.
 		 *
-		 * @param string $default_html Minimal 404 HTML document.
+		 * @param string $message 404 body copy.
 		 */
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo (string) apply_filters( 'nordware_stealth_404_html', $default_html );
+		$message = (string) apply_filters( 'nordware_stealth_404_message', __( 'The requested page could not be found.', 'nordware' ) );
+		$lang    = function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'language' ) : 'en';
+		if ( '' === $lang ) {
+			$lang = 'en';
+		}
+		?>
+<!doctype html>
+<html lang="<?php echo esc_attr( $lang ); ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><?php echo esc_html( $title ); ?></title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f;padding:24px}.box{max-width:420px;text-align:center}h1{margin:0 0 8px;font-size:28px;font-weight:700;letter-spacing:-.02em}p{margin:0;font-size:15px;color:#6e6e73;line-height:1.5}</style>
+</head>
+<body>
+<main class="box">
+<h1><?php echo esc_html( $title ); ?></h1>
+<p><?php echo esc_html( $message ); ?></p>
+</main>
+</body>
+</html>
+		<?php
 		exit;
 	}
 

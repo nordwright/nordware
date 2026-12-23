@@ -1,6 +1,6 @@
 # Nordware
 
-Zero-bloat WordPress security plugin by [Nordwright](https://nordwright.com) (`v1.0.0`).
+Zero-bloat WordPress security plugin by [Nordwright](https://nordwright.com) (`v1.0.1`).
 
 Requires WordPress `6.5+` and PHP `8.1+`. Licensed under `GPL-2.0-or-later`.
 
@@ -28,7 +28,7 @@ nordware/
 ├── nordware.php                  # Plugin bootstrap, constants, activation/deactivation hooks
 ├── uninstall.php                 # Removes nordware_settings and rate-limiter transients
 ├── readme.txt                    # WordPress.org plugin directory readme
-├── LICENSE                       # GPL-2.0-or-later license notice
+├── LICENSE                       # Full GPL-2.0 license text
 ├── includes/
 │   ├── class-autoloader.php      # PSR-4 style autoloader (Nordwright\Nordware\*)
 │   ├── class-plugin.php          # Module wiring and textdomain loader

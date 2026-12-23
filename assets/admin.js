@@ -7,7 +7,8 @@
 		isPlayground: false,
 		cspPresets: {},
 		copiedText: 'Copied',
-		copyText: 'Copy URL'
+		copyText: 'Copy URL',
+		noHeadersText: '(No security headers currently enabled)'
 	};
 
 	const VALID_TABS = ['overview', 'stealth', 'headers', 'hardening'];
@@ -129,7 +130,7 @@
 		if (!codeEl) return;
 
 		if (headersMaster && !headersMaster.checked) {
-			codeEl.textContent = '(No security headers currently enabled)';
+			codeEl.textContent = cfg.noHeadersText;
 			return;
 		}
 
@@ -179,7 +180,7 @@
 			}
 		}
 
-		codeEl.textContent = lines.length > 0 ? lines.join('\n') : '(No security headers currently enabled)';
+		codeEl.textContent = lines.length > 0 ? lines.join('\n') : cfg.noHeadersText;
 	}
 
 	[

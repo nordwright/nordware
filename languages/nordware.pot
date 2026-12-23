@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Nordware 1.0.0\n"
+"Project-Id-Version: Nordware 1.0.1\n"
 "Report-Msgid-Bugs-To: https://nordwright.com/contact\n"
 "POT-Creation-Date: 2026-12-22 21:30+0100\n"
 "MIME-Version: 1.0\n"
@@ -170,4 +170,19 @@ msgid "Needs Attention"
 msgstr ""
 
 msgid "Open Nordware settings"
+msgstr ""
+
+msgid "XML-RPC is disabled on this site."
+msgstr ""
+
+msgid "Forbidden"
+msgstr ""
+
+msgid "404 Not Found"
+msgstr ""
+
+msgid "The requested page could not be found."
+msgstr ""
+
+msgid "(No security headers currently enabled)"
 msgstr ""

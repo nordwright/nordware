@@ -2,9 +2,9 @@
 Contributors: nordwright
 Tags: security, stealth login, security headers, hardening, csp
 Requires at least: 6.5
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,15 @@ Start with **Report-Only** mode and the **Balanced** preset to observe browser c
 
 == Changelog ==
 
+= 1.0.1 =
+* WordPress.org Plugin Guidelines and Plugin Check (PCP v2.2.0) compliance release.
+* Replaced LICENSE summary notice with the full verbatim GNU General Public License v2.0 text.
+* Removed manual `load_plugin_textdomain()` call (WordPress 6.5+ auto-loads translations).
+* Hardened input sanitization (`map_deep` on POST arrays, sanitized author scan check) and output escaping (escaped 404 title/message filters, `wp_die()` on blocked XML-RPC, `esc_attr()` on status badges).
+* Replaced query-string admin save/preset flags with user-scoped transient notices.
+* Verified compatibility and Plugin Check status against WordPress 7.2 and PHP 8.2.
+* Updated English and Danish (`da_DK`) translation catalogs.
+
 = 1.0.0 =
 * Initial public release.
 * Added Stealth Login with real 404 concealment, reserved-slug protection, and `NORDWARE_DISABLE_STEALTH` emergency kill switch.
@@ -72,6 +81,9 @@ Start with **Report-Only** mode and the **Balanced** preset to observe browser c
 * Added Danish (`da_DK`) translation catalog.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+WordPress.org Plugin Guidelines and Plugin Check (PCP) compliance update, full GPL-2.0 license text, stricter sanitization/escaping, and WordPress 7.2 verification.
 
 = 1.0.0 =
 Initial release of Nordware.

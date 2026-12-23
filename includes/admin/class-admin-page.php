@@ -106,8 +106,9 @@ class Admin_Page {
 				'isSsl'        => is_ssl(),
 				'isPlayground' => Security_Headers::is_playground_sandbox(),
 				'cspPresets'   => Security_Headers::get_presets(),
-				'copiedText'   => __( 'Copied', 'nordware' ),
-				'copyText'     => __( 'Copy URL', 'nordware' ),
+				'copiedText'    => __( 'Copied', 'nordware' ),
+				'copyText'      => __( 'Copy URL', 'nordware' ),
+				'noHeadersText' => __( '(No security headers currently enabled)', 'nordware' ),
 			)
 		);
 	}
@@ -123,15 +124,22 @@ class Admin_Page {
 		check_admin_referer( 'nordware_save_settings_action', 'nordware_nonce' );
 
 		$raw = isset( $_POST['nordware'] ) && is_array( $_POST['nordware'] )
-			? wp_unslash( $_POST['nordware'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			? map_deep( wp_unslash( $_POST['nordware'] ), 'sanitize_textarea_field' )
 			: array();
 
 		$clean_input = $this->unslash_and_prepare( $raw );
 		$result      = Settings::update( $clean_input );
 
+		$notices = array(
+			array(
+				'type'    => 'success',
+				'message' => __( 'Settings saved.', 'nordware' ),
+			),
+		);
 		if ( ! empty( $result['notices'] ) ) {
-			set_transient( 'nordware_notices_' . get_current_user_id(), $result['notices'], 60 );
+			$notices = array_merge( $notices, $result['notices'] );
 		}
+		set_transient( 'nordware_notices_' . get_current_user_id(), $notices, 60 );
 
 		$tab = isset( $_POST['active_tab'] ) ? sanitize_key( wp_unslash( $_POST['active_tab'] ) ) : 'overview';
 		if ( ! in_array( $tab, array( 'overview', 'stealth', 'headers', 'hardening' ), true ) ) {
@@ -140,8 +148,7 @@ class Admin_Page {
 
 		$redirect_url = add_query_arg(
 			array(
-				'page'       => self::PAGE_SLUG,
-				'nw_updated' => '1',
+				'page' => self::PAGE_SLUG,
 			),
 			admin_url( 'options-general.php' )
 		) . '#' . $tab;
@@ -162,10 +169,20 @@ class Admin_Page {
 
 		Settings::update( Settings::recommended_preset() );
 
+		set_transient(
+			'nordware_notices_' . get_current_user_id(),
+			array(
+				array(
+					'type'    => 'success',
+					'message' => __( 'Recommended hardening preset applied. Stealth Login status was left unchanged to prevent lockouts.', 'nordware' ),
+				),
+			),
+			60
+		);
+
 		$redirect_url = add_query_arg(
 			array(
-				'page'      => self::PAGE_SLUG,
-				'nw_preset' => '1',
+				'page' => self::PAGE_SLUG,
 			),
 			admin_url( 'options-general.php' )
 		) . '#overview';
@@ -227,11 +244,6 @@ class Admin_Page {
 			$notices = array();
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$saved_flag  = isset( $_GET['nw_updated'] ) && '1' === $_GET['nw_updated'];
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$preset_flag = isset( $_GET['nw_preset'] ) && '1' === $_GET['nw_preset'];
-
 		$circumference = 2 * M_PI * 46;
 		$dash_offset   = $circumference * ( 1 - ( max( 0, min( 100, (int) $audit['score'] ) ) / 100 ) );
 		$score_class   = 'good' === $audit['status'] ? 'nwsh-score-good' : ( 'recommended' === $audit['status'] ? 'nwsh-score-warn' : 'nwsh-score-fail' );
@@ -264,20 +276,13 @@ class Admin_Page {
 					</form>
 				</header>
 
-				<?php if ( $saved_flag ) : ?>
-					<div class="nwsh-notice nwsh-notice-success" role="status">
-						<?php esc_html_e( 'Settings saved.', 'nordware' ); ?>
-					</div>
-				<?php endif; ?>
-
-				<?php if ( $preset_flag ) : ?>
-					<div class="nwsh-notice nwsh-notice-success" role="status">
-						<?php esc_html_e( 'Recommended hardening preset applied. Stealth Login status was left unchanged to prevent lockouts.', 'nordware' ); ?>
-					</div>
-				<?php endif; ?>
-
 				<?php foreach ( $notices as $notice ) : ?>
-					<div class="nwsh-notice nwsh-notice-warning" role="alert">
+					<?php
+					$notice_type  = isset( $notice['type'] ) && 'success' === $notice['type'] ? 'success' : 'warning';
+					$notice_class = 'success' === $notice_type ? 'nwsh-notice-success' : 'nwsh-notice-warning';
+					$notice_role  = 'success' === $notice_type ? 'status' : 'alert';
+					?>
+					<div class="nwsh-notice <?php echo esc_attr( $notice_class ); ?>" role="<?php echo esc_attr( $notice_role ); ?>">
 						<?php echo esc_html( (string) ( $notice['message'] ?? '' ) ); ?>
 					</div>
 				<?php endforeach; ?>
@@ -388,7 +393,7 @@ class Admin_Page {
 											<strong><?php echo esc_html( (string) $check['label'] ); ?></strong>
 											<span><?php echo esc_html( (string) $check['detail'] ); ?></span>
 										</div>
-										<span class="nwsh-check-weight <?php echo $is_pass ? 'nwsh-check-weight-pass' : 'nwsh-check-weight-miss'; ?>">
+										<span class="nwsh-check-weight <?php echo esc_attr( $is_pass ? 'nwsh-check-weight-pass' : 'nwsh-check-weight-miss' ); ?>">
 											<?php echo esc_html( $is_pass ? '+' . (string) $check['weight'] : '0 / ' . (string) $check['weight'] ); ?>
 										</span>
 									</li>

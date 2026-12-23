@@ -1,9 +1,9 @@
-# Danish translation for Nordware 1.0.0
+# Danish translation for Nordware 1.0.1
 # Copyright (C) 2026 Nordwright
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Nordware 1.0.0\n"
+"Project-Id-Version: Nordware 1.0.1\n"
 "POT-Creation-Date: 2026-12-22 21:30+0100\n"
 "PO-Revision-Date: 2026-12-22 21:30+0100\n"
 "Language: da_DK\n"
@@ -174,3 +174,18 @@ msgstr "Kræver handling"
 
 msgid "Open Nordware settings"
 msgstr "Åbn Nordware-indstillinger"
+
+msgid "XML-RPC is disabled on this site."
+msgstr "XML-RPC er deaktiveret på dette website."
+
+msgid "Forbidden"
+msgstr "Forbudt"
+
+msgid "404 Not Found"
+msgstr "404 Siden blev ikke fundet"
+
+msgid "The requested page could not be found."
+msgstr "Den ønskede side blev ikke fundet."
+
+msgid "(No security headers currently enabled)"
+msgstr "(Ingen sikkerhedsheaders er aktiveret i øjeblikket)"
