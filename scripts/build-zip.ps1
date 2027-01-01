@@ -21,8 +21,8 @@ if (Test-Path $versionedZip) {
     Remove-Item $versionedZip -Force
 }
 
-$excludedDirs = @('scripts', 'dist', '.git', 'node_modules')
-$excludedFiles = @('.DS_Store', 'Thumbs.db', '.gitignore', '.gitattributes', 'README.md')
+$excludedDirs = @('scripts', 'dist', '.git', '.github', '.wordpress-org', 'node_modules')
+$excludedFiles = @('.DS_Store', 'Thumbs.db', '.gitignore', '.gitattributes', '.distignore', 'README.md')
 
 $files = Get-ChildItem -Path $pluginRoot -Recurse -File | Where-Object {
     $rel = $_.FullName.Substring($pluginRoot.Length).TrimStart('\', '/')

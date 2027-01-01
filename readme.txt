@@ -60,6 +60,13 @@ No. Nordware only emits `Strict-Transport-Security` when you explicitly enable i
 
 Start with **Report-Only** mode and the **Balanced** preset to observe browser console reports before switching to **Enforce**.
 
+== Screenshots ==
+
+1. Overview tab showing the live 0-100 Security Posture score, key metrics, and Live Audit Checklist synced with Site Health.
+2. Stealth Login tab with custom login slug validation, live URL preview, copy button, and wp-config.php emergency recovery switch.
+3. Security Headers tab with HTTPS-only HSTS, includeSubDomains, CSP presets (Report-Only or Enforce), and live front-end header preview.
+4. Hardening tab with core attack surface controls and the privacy-first dual-bucket HMAC login rate limiter.
+
 == Changelog ==
 
 = 1.0.1 =

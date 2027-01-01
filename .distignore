@@ -1,0 +1,12 @@
+/.git
+/.github
+/.wordpress-org
+/dist
+/node_modules
+/scripts
+.distignore
+.gitattributes
+.gitignore
+.DS_Store
+Thumbs.db
+README.md

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="nw-bg" cx="24%" cy="18%" r="92%">
+      <stop offset="0%" stop-color="#29292F" />
+      <stop offset="52%" stop-color="#17171A" />
+      <stop offset="100%" stop-color="#101012" />
+    </radialGradient>
+    <linearGradient id="nw-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
+      <stop offset="50%" stop-color="rgba(255,255,255,0.06)" />
+      <stop offset="100%" stop-color="rgba(255,255,255,0.14)" />
+    </linearGradient>
+    <linearGradient id="nw-shield" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E4E4E7" />
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#nw-bg)" />
+  <rect x="0.75" y="0.75" width="254.5" height="254.5" fill="none" stroke="url(#nw-border)" stroke-width="1.5" />
+  <g transform="translate(128, 128) scale(6.1) translate(-12, -12)">
+    <path d="M12 2.5L4 6v6c0 5 3.4 9.3 8 10.5 4.6-1.2 8-5.5 8-10.5V6l-8-3.5z" fill="none" stroke="url(#nw-shield)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M9 12l2 2 4-4" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
